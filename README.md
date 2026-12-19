@@ -8,7 +8,16 @@ Two machines read the same pair of marks on a parcel. One stores the destination
 
 [Run this lab](https://kimphuctran.github.io/ai-access-lab/) · [Download the standalone lab](https://github.com/kimphuctran/ai-access-lab/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
 
+## Related manuscript
+
+*Unconscious Processing and Conscious Access in Artificial Intelligence: Memory, reasoning and social interaction*  
+Kim Phuc Tran · **Under review**
+
 [![Correct lane choices after a delay in the interactive lab](preview.webp)](https://kimphuctran.github.io/ai-access-lab/)
+
+### Research origins
+
+Work on sequence models dates back to **2019**, when Kim Phuc Tran and colleagues studied [anomaly detection in supply chains](https://www.sciencedirect.com/science/article/pii/S240589631931554X). The present study asks which observations can distinguish retrieval from recomputation when two systems give the same answer.
 
 ## A first experiment
 

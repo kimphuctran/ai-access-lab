@@ -6,9 +6,9 @@
 
 Two machines read the same pair of marks on a parcel. One stores the destination lane. The other keeps both marks and computes the lane on request. Erase some stored decisions, then compare their answers after a delay.
 
-[Download the standalone lab](https://github.com/kimphuctran/ai-access-lab/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
+[Run this lab](https://kimphuctran.github.io/ai-access-lab/) · [Download the standalone lab](https://github.com/kimphuctran/ai-access-lab/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
 
-[![Correct lane choices after a delay in the interactive lab](preview.webp)](index.html)
+[![Correct lane choices after a delay in the interactive lab](preview.webp)](https://kimphuctran.github.io/ai-access-lab/)
 
 ## A first experiment
 
@@ -59,3 +59,5 @@ node scenarios.test.js
 The standalone page embeds the same calculation as `model.js`. After editing the model, use `node sync.js` to refresh the embedded copy. The README table and screenshot reflect the original settings.
 
 [Explore the research software collection](https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc)
+
+[Browse all 17 interactive research labs](https://kimphuctran.github.io/public-investment-lab/experiments/)

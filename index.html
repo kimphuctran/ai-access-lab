@@ -76,10 +76,22 @@ td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
 @media(max-width:940px){.grid{grid-template-columns:275px minmax(0,1fr);gap:12px}.panel{padding:17px}.card{padding:12px}.cards{gap:6px}}
 @media(max-width:790px){.grid{display:block}.controls{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.control{padding:10px 0}.control:nth-child(3){border:none}#try{margin:12px 0}.tools .tag{display:none}.buttons{gap:5px}button{padding:9px 11px}.toolbar{margin-top:16px}.tools{gap:10px}}
 @media(max-width:540px){.wrap{width:93%}.panel{padding:15px}.brand{font-size:14px;gap:9px}.brand small{font-size:10px}.brand svg{height:32px;width:32px}.tools a:first-of-type{display:none}main{padding-top:18px}.controls{column-gap:16px}.control .row:first-child{display:block}.control output{padding:0;display:block;text-align:left}.control{font-size:12px}.card small{font-size:11px}.card strong{font-size:12px;line-height:1.2;display:block}.cards{gap:5px}.card{padding:10px}.card b{font-size:19px}.charthead{display:block}.conclusion{padding:16px}#scenario{font-size:14px}.buttons button{font-size:12px;padding:8px}#try{font-size:13px}.control input{margin-top:2px}}
+
+#lab-language{border-radius:8px;background:#fff;color:#143447;border:1px solid #aac5cf;padding:8px 10px;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer}
+#lab-language:focus-visible{outline:3px solid #f5b04a;outline-offset:3px}
+
+nav,footer{flex-wrap:wrap}
+.brand,.legend span,.control,.card,.panel,aside,.grid>*{min-width:0}
+.card,.control,.legend,#tip,#formula,button,h1,h2,.kicker{overflow-wrap:anywhere;hyphens:auto}
+.control output{flex-shrink:0;max-width:48%}
+.control input{min-width:0}
+.legend i{flex:none}
+@media(max-width:940px){.tools{gap:12px}.tools .tag{display:none}.control .row:first-child{flex-wrap:wrap}.control output{max-width:none;padding-left:0}}
+@media(max-width:620px){nav{gap:10px}.tools{justify-content:space-between;width:100%}.tools a:first-of-type{display:inline}.tools{gap:6px}.cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px}.card small{grid-column:1}.card b{grid-column:2;grid-row:1/3;max-width:42vw;text-align:right}.control output{max-width:none}footer{gap:10px}}
 </style>
 </head>
 <body>
-<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/ai-access-lab">GitHub ↗</a></div></nav></header>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><select id="lab-language" aria-label="Language"><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option><option lang="vi" value="vi">Tiếng Việt</option><option lang="nl" value="nl">Nederlands</option></select><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/ai-access-lab">GitHub ↗</a></div></nav></header>
 <main class="wrap">
 <div class="kicker" id="area"></div><h1 id="question"></h1><p id="scenario"></p>
 <div class="toolbar"><div class="buttons" id="presets" role="group" aria-label="Scenarios"></div><div class="buttons"><button id="pin" class="strong">Pin comparison</button><button id="csv">Export CSV ↓</button><button id="json">Save JSON ↓</button></div></div>
@@ -161,14 +173,125 @@ if(typeof module!=='undefined')module.exports=model;
 
 </script>
 <script>
-(()=>{
+((base)=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString('en-GB',{maximumFractionDigits:4}):String(x);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const languages=['en','fr','vi','nl'], storageKey='kpt-lab-language';
+const picker=document.getElementById('lab-language');
+const requested=new URLSearchParams(location.search).get('lang');
+let preferred;
+try{preferred=localStorage.getItem(storageKey)}catch{}
+let lang=[requested,preferred,'en'].find(code=>languages.includes(code));
+function applyLanguage(code){
+ lang=code;
+ document.documentElement.lang=lang;
+ picker.value=lang;
+ picker.setAttribute('aria-label',t('Language'));
+ try{localStorage.setItem(storageKey,lang)}catch{}
+}
+picker.onchange=()=>{
+ const next=picker.value;
+ try{const u=new URL(location.href);u.searchParams.set('lang',next);history.replaceState(history.state,'',u)}catch{}
+ renderLanguage(next);
+};
+const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString(({en:'en-GB',fr:'fr-FR',vi:'vi-VN',nl:'nl-NL'})[lang],{maximumFractionDigits:4}):String(x);
 const withUnit=(x,u)=>fmt(x)+(u==='%'?u:u?' '+u:'');
 const colours=['var(--a)','var(--b)','var(--c)'];
-let vals=model.controls.map(c=>c[5]),last,pinned;
+// Display strings are kept separate from the model and its numeric arrays.
+// Each entry gives the French, Vietnamese and Dutch versions, in that order.
+const translations={
+ "Language":["Langue","Ngôn ngữ","Taal"],
+ "RESEARCH LAB":["LABO DE RECHERCHE","PHÒNG NGHIÊN CỨU","ONDERZOEKSLAB"],
+ "Research authors":["Auteurs de l’étude","Tác giả nghiên cứu","Onderzoekers"],
+ "All projects ↗":["Tous les projets ↗","Tất cả dự án ↗","Alle projecten ↗"],
+ "Scenarios":["Scénarios","Kịch bản","Scenario’s"],
+ "Pin comparison":["Épingler pour comparer","Ghim để so sánh","Vastzetten om te vergelijken"],
+ "Clear comparison":["Effacer la comparaison","Bỏ so sánh","Vergelijking wissen"],
+ "Saved → current":["Enregistré → actuel","Đã lưu → hiện tại","Opgeslagen → huidig"],
+ "Export CSV ↓":["Exporter en CSV ↓","Xuất CSV ↓","CSV exporteren ↓"],
+ "Save JSON ↓":["Enregistrer en JSON ↓","Lưu JSON ↓","JSON opslaan ↓"],
+ "Assumptions":["Hypothèses","Giả định","Aannames"],
+ "↺ Reset":["↺ Réinitialiser","↺ Đặt lại","↺ Herstellen"],
+ "Try this":["À vous de jouer","Hãy thử","Probeer dit"],
+ "Model, assumptions and limits":["Modèle, hypothèses et limites","Mô hình, giả định và giới hạn","Model, aannames en beperkingen"],
+ "View numerical results":["Afficher les résultats chiffrés","Xem kết quả dạng số","Numerieke resultaten bekijken"],
+ "Illustrative simulation · Synthetic inputs · Runs locally in your browser":["Simulation illustrative · Données synthétiques · Calcul dans votre navigateur","Mô phỏng minh họa · Dữ liệu giả lập · Chạy cục bộ trên trình duyệt","Illustratieve simulatie · Synthetische gegevens · Draait lokaal in uw browser"],
+ "Inspect the model ↗":["Voir le modèle ↗","Xem mô hình ↗","Model bekijken ↗"],
+ "Memory and functional access":["Mémoire et accès fonctionnel","Trí nhớ và khả năng truy cập chức năng","Geheugen en functionele toegang"],
+ "AI cognition":["Cognition artificielle","Nhận thức của AI","AI-cognitie"],
+ "Did the sorter remember a decision or work it out again?":["La trieuse a-t-elle mémorisé sa décision ou l’a-t-elle recalculée ?","Máy phân loại nhớ quyết định hay tính lại?","Heeft de sorteermachine de beslissing onthouden of opnieuw berekend?"],
+ "Two machines read the same pair of marks on a parcel. One stores the destination lane. The other keeps both marks and computes the lane on request. Erase some stored decisions, then compare their answers after a delay.":["Deux machines lisent les mêmes deux marques sur un colis. L’une mémorise la voie de destination. L’autre garde les deux marques et calcule la voie sur demande. Effacez certaines décisions, puis comparez les réponses après un délai.","Hai máy đọc cùng hai ký hiệu trên một kiện hàng. Một máy lưu làn đích. Máy kia lưu cả hai ký hiệu và tính làn khi có yêu cầu. Xóa một số quyết định đã lưu rồi so sánh câu trả lời sau một khoảng trễ.","Twee machines lezen dezelfde twee tekens op een pakket. De ene slaat de bestemmingsbaan op. De andere bewaart beide tekens en berekent de baan op verzoek. Wis enkele beslissingen en vergelijk de antwoorden na een wachttijd."],
+ "A correct report need not reveal when its content became available. This example tests whether a selective intervention can distinguish retrieval from recomputation under explicit memory assumptions.":["Une réponse exacte ne révèle pas forcément quand l’information est devenue accessible. Sous des hypothèses explicites sur la mémoire, on cherche à distinguer rappel et recalcul par une intervention sélective.","Câu trả lời đúng chưa cho biết thông tin có sẵn từ lúc nào. Với các giả định rõ ràng về bộ nhớ, bài tập thử phân biệt truy xuất với tính lại bằng một can thiệp có chọn lọc.","Een juist antwoord zegt niet altijd wanneer de inhoud beschikbaar werd. Onder expliciete aannames over het geheugen testen we of een gerichte ingreep ophalen van herberekenen kan onderscheiden."],
+ "Recall delay":["Délai de rappel","Độ trễ truy xuất","Wachttijd voor ophalen"],
+ "ticks":["pas","bước","stappen"],
+ "Lane loss per tick":["Perte de la voie par pas","Xác suất mất làn mỗi bước","Baanverlies per stap"],
+ "Loss per mark per tick":["Perte par marque et par pas","Xác suất mất mỗi ký hiệu mỗi bước","Verlies per teken per stap"],
+ "Extra lane erasure":["Effacement supplémentaire de la voie","Xóa thêm thông tin làn","Extra wissing van de baan"],
+ "Erase decisions":["Effacer les décisions","Xóa quyết định","Beslissingen wissen"],
+ "Matched reports":["Réponses identiques","Kết quả trùng nhau","Gelijke antwoorden"],
+ "Crossover":["Croisement","Giao điểm","Kruispunt"],
+ "Correct lane choices after a delay":["Choix correct de la voie après un délai","Chọn đúng làn sau một khoảng trễ","Juiste baankeuze na een wachttijd"],
+ "Delay in ticks":["Délai en pas","Độ trễ theo bước","Wachttijd in stappen"],
+ "Accuracy (%)":["Précision (%)","Độ chính xác (%)","Nauwkeurigheid (%)"],
+ "Stored survival = (1 − e)(1 − s)ᵗ    ·    Both marks survive = (1 − r)²ᵗ    ·    Accuracy = 25% + 75% × survival":["Voie conservée = (1 − e)(1 − s)ᵗ    ·    Deux marques conservées = (1 − r)²ᵗ    ·    Précision = 25% + 75% × probabilité de conservation","Xác suất giữ làn = (1 − e)(1 − s)ᵗ    ·    Xác suất giữ cả hai ký hiệu = (1 − r)²ᵗ    ·    Độ chính xác = 25% + 75% × xác suất giữ lại","Baan bewaard = (1 − e)(1 − s)ᵗ    ·    Beide tekens bewaard = (1 − r)²ᵗ    ·    Nauwkeurigheid = 25% + 75% × bewaarkans"],
+ "The marks are independent, equally likely digits from 0 to 3. Their sum modulo four gives the lane. Each tick independently loses the stored lane with probability s or each mark with probability r. An extra erasure with probability e targets only the stored lane, once, before recall. Even at zero delay this erasure applies.":["Les marques sont des chiffres indépendants équiprobables de 0 à 3. Leur somme modulo quatre donne la voie. À chaque pas, la voie se perd avec probabilité s ou chaque marque avec probabilité r, indépendamment. Avant le rappel, même sans délai, un effacement unique de probabilité e cible la voie seule.","Hai ký hiệu là các chữ số độc lập, đồng xác suất từ 0 đến 3. Lấy tổng chia 4, số dư là làn đích. Mỗi bước, xác suất mất làn là s hoặc mất từng ký hiệu là r, độc lập nhau. Trước khi truy xuất, một lần xóa bổ sung với xác suất e chỉ tác động đến làn đã lưu, kể cả khi độ trễ bằng 0.","De tekens zijn onafhankelijke, even waarschijnlijke cijfers van 0 tot 3. Hun som modulo vier geeft de baan. Per stap verdwijnt onafhankelijk de baan met kans s of elk teken met kans r. Vóór het ophalen wordt alleen de baan eenmalig extra gewist met kans e, ook zonder wachttijd."],
+ "An intact record gives the correct lane. A missing mark leaves all four lanes equally likely, so both machines guess uniformly after losing essential information. These are exact probabilities in an invented task. The result depends on selective erasure and provides no test of subjective consciousness.":["Un enregistrement intact donne la bonne voie. Si une marque manque, les quatre voies sont équiprobables. Les deux machines devinent donc au hasard après une perte essentielle. Ces probabilités exactes concernent une tâche fictive. Le résultat dépend de l’effacement sélectif et ne teste pas la conscience subjective.","Thông tin nguyên vẹn cho làn đúng. Thiếu một ký hiệu thì bốn làn có xác suất như nhau, nên khi mất thông tin thiết yếu cả hai máy đều đoán ngẫu nhiên với xác suất bằng nhau. Đây là xác suất chính xác cho tác vụ giả định. Kết quả phụ thuộc vào xóa chọn lọc và không kiểm định ý thức chủ quan.","Een intact geheugen geeft de juiste baan. Ontbreekt een teken, dan zijn alle vier de banen even waarschijnlijk. Beide machines gokken dus uniform bij verlies van essentiële informatie. Dit zijn exacte kansen voor een fictieve taak. Het resultaat hangt af van selectief wissen en toetst geen subjectief bewustzijn."],
+ "Start with Matched reports. Increase extra lane erasure to 50% and compare the two curves. In Crossover, find the earliest whole tick at which the stored lane has the advantage.":["Partez de « Réponses identiques ». Portez l’effacement supplémentaire à 50 % et comparez les courbes. Avec « Croisement », trouvez le premier pas entier où la voie mémorisée l’emporte.","Bắt đầu với “Kết quả trùng nhau”. Tăng xác suất xóa thêm lên 50% và so sánh hai đường. Ở “Giao điểm”, tìm bước nguyên đầu tiên mà việc lưu làn có lợi hơn.","Begin met ‘Gelijke antwoorden’. Verhoog de extra wiskans tot 50% en vergelijk de curves. Zoek bij ‘Kruispunt’ de eerste hele stap waarop de opgeslagen baan beter scoort."],
+ "Retrieval":["Rappel","Truy xuất","Ophalen"],
+ "Accuracy using the stored lane":["Précision avec la voie mémorisée","Độ chính xác khi dùng làn đã lưu","Nauwkeurigheid met de opgeslagen baan"],
+ "Recomputation":["Recalcul","Tính lại","Herberekenen"],
+ "Accuracy using both marks":["Précision avec les deux marques","Độ chính xác khi dùng hai ký hiệu","Nauwkeurigheid met beide tekens"],
+ "Accuracy gap":["Écart de précision","Chênh lệch độ chính xác","Verschil in nauwkeurigheid"],
+ "# pp":["# pts","# điểm %","# pp"],
+ "Retrieval minus recomputation":["Rappel moins recalcul","Truy xuất trừ tính lại","Ophalen min herberekenen"],
+ "+# pp":["+# pts","+# điểm %","+# pp"],
+ "Stored lane":["Voie mémorisée","Làn đã lưu","Opgeslagen baan"],
+ "Recomputed lane":["Voie recalculée","Làn tính lại","Herberekende baan"],
+ "Chance":["Hasard","Đoán ngẫu nhiên","Toeval"],
+ "Recomputation is more accurate at this delay.":["À ce délai, le recalcul est plus précis.","Với độ trễ này, tính lại chính xác hơn.","Bij deze wachttijd is herberekenen nauwkeuriger."],
+ "Both machines match at every delay.":["Les deux machines se valent à tous les délais.","Hai máy cho kết quả ngang nhau ở mọi độ trễ.","Beide machines scoren gelijk bij elke wachttijd."],
+ "Retrieval is more accurate at this delay.":["À ce délai, le rappel est plus précis.","Với độ trễ này, truy xuất chính xác hơn.","Bij deze wachttijd is ophalen nauwkeuriger."],
+ "The two reports are nearly tied at this delay.":["À ce délai, les résultats sont presque identiques.","Với độ trễ này, hai kết quả gần như bằng nhau.","Bij deze wachttijd zijn de resultaten vrijwel gelijk."],
+ "Recomputation leads by # percentage points. The lane survives in #% of trials and both marks survive in #%. With a lost record the machine can still guess correctly.":["Le recalcul gagne # points de pourcentage. La voie est conservée dans # % des essais et les deux marques dans # %. Même après une perte, la machine peut deviner juste.","Tính lại cao hơn # điểm phần trăm. Làn còn lưu trong #% số lần thử, cả hai ký hiệu còn lưu trong #%. Khi mất dữ liệu, máy vẫn có thể đoán đúng.","Herberekenen ligt # procentpunt voor. De baan blijft in #% van de proeven bewaard en beide tekens in #%. Na gegevensverlies kan de machine nog juist gokken."],
+ "A lane survives one tick with the same probability as both marks together. The curves coincide even though only one machine has computed the answer before the request.":["La voie survit à un pas avec la même probabilité que les deux marques réunies. Les courbes coïncident alors qu’une seule machine a calculé la réponse avant la demande.","Xác suất giữ làn qua một bước bằng xác suất giữ đồng thời cả hai ký hiệu. Hai đường trùng nhau dù chỉ một máy tính sẵn câu trả lời trước khi được hỏi.","De baan blijft één stap bewaard met dezelfde kans als beide tekens samen. De curves vallen samen hoewel slechts één machine het antwoord al vóór de vraag berekende."],
+ "Retrieval leads by # percentage points. The lane survives in #% of trials and both marks survive in #%. With a lost record the machine can still guess correctly.":["Le rappel gagne # points de pourcentage. La voie est conservée dans # % des essais et les deux marques dans # %. Même après une perte, la machine peut deviner juste.","Truy xuất cao hơn # điểm phần trăm. Làn còn lưu trong #% số lần thử, cả hai ký hiệu còn lưu trong #%. Khi mất dữ liệu, máy vẫn có thể đoán đúng.","Ophalen ligt # procentpunt voor. De baan blijft in #% van de proeven bewaard en beide tekens in #%. Na gegevensverlies kan de machine nog juist gokken."],
+ "The accuracy gap is below # percentage points here. Compare other delays or selectively erase the stored lane before inferring how the answer was produced.":["L’écart est inférieur à # point de pourcentage. Comparez d’autres délais ou effacez sélectivement la voie avant de déduire comment la réponse a été obtenue.","Chênh lệch dưới # điểm phần trăm. Thử độ trễ khác hoặc chỉ xóa làn đã lưu trước khi kết luận cách máy tạo câu trả lời.","Het verschil is kleiner dan # procentpunt. Vergelijk andere wachttijden of wis gericht de opgeslagen baan voordat u conclusies trekt over hoe het antwoord tot stand kwam."]
+};
+function t(value){
+ if(lang==='en'||typeof value!=='string')return value;
+ const slot=languages.indexOf(lang)-1;
+ if(Object.hasOwn(translations,value))return translations[value][slot];
+ const numbers=[];
+ const key=value.replace(/[−-]?\d+(?:\.\d+)?/g,n=>{numbers.push(n.replace('.',','));return '#'});
+ if(!Object.hasOwn(translations,key))return /[A-Za-z]/.test(value)?value:value.replace(/(\d)\.(?=\d)/g,'$1,');
+ let i=0;
+ return translations[key][slot].replace(/#/g,()=>numbers[i++]);
+}
+function translatedModel(){
+ const m={...base};
+ for(const k of ['area','title','question','description','reference','chart','formula','exercise','x','y'])m[k]=t(base[k]);
+ m.notes=base.notes.map(t);
+ m.controls=base.controls.map(([name,unit,...range])=>[t(name),t(unit),...range]);
+ m.presets=base.presets.map(([name,values])=>[t(name),values]);
+ m.run=values=>{
+  const r=base.run(values);
+  return {...r,metrics:r.metrics.map(row=>row.map(t)),lines:r.lines.map(([name,series])=>[t(name),series]),verdict:t(r.verdict),detail:t(r.detail)};
+ };
+ return m;
+}
+const labels=[...document.querySelectorAll('.tools .tag, .tools a:first-of-type, #csv, #json, aside h2, #reset, #try .kicker, details summary, footer span, footer a, .brand small')].map(el=>[el,el.textContent]);
+const credit=document.title.slice(document.title.indexOf(' · '));
+let vals=base.controls.map(c=>c[5]),last,pinned,model;
+function renderLanguage(code){
+ applyLanguage(code);
+ model=translatedModel();
+ document.title=model.title+credit;
+ document.querySelector('meta[name=description]').content=model.question;
+ for(const [el,label] of labels)el.textContent=t(label);
+ $('presets').setAttribute('aria-label',t('Scenarios'));
+ if(pinned)pinned=record(pinned.inputs.map(x=>x.value));
+
 for(const k of ['area','question','chart','formula','exercise','reference'])$(k).textContent=model[k];
 $('area').textContent=model.area+'   /   '+model.title;
 $('unit').textContent=model.y;$('scenario').textContent=model.description;
@@ -176,6 +299,10 @@ $('notes').innerHTML=model.notes.map(s=>'<p>'+esc(s)+'</p>').join('');
 $('sliders').innerHTML=model.controls.map(([name,u,min,max,step,v],i)=>
 '<label class="control"><span class="row"><span>'+esc(name)+'</span><output id="v'+i+'" for="c'+i+'"></output></span><input id="c'+i+'" aria-label="'+esc(name)+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"><span class="row ends"><span>'+fmt(min)+'</span><span>'+fmt(max)+'</span></span></label>').join('');
 $('presets').innerHTML=model.presets.map(([n],i)=>'<button data-preset="'+i+'">'+esc(n)+'</button>').join('');
+model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
+document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
+refresh();
+}
 function graph({labels,lines}){
  const plot=$('plot'),W=Math.max(248,Math.floor(plot.clientWidth)),H=W<470?228:252;
  const all=lines.flatMap(a=>a[1]),min=Math.min(...all),max=Math.max(...all),range=(max-min)||Math.abs(max)||1;
@@ -191,7 +318,7 @@ function graph({labels,lines}){
  for(const t of ticks)svg+='<path d="M'+L+' '+Y(t)+'H'+R+'" stroke="'+(t===0?'#99acb7':'#dce5eb')+'"/>'+txt(L-9,Y(t)+4,fmt(t),'end');
  const n=Math.max(1,Math.min(labels.length-1,Math.floor((R-L)/Math.max(58,...labels.map(x=>fmt(x).length*8+9)))));
  for(let i=0;i<=n;i++){let j=Math.round(i*(labels.length-1)/n);svg+=txt(X(j),B+19,fmt(labels[j]))}
- svg+=txt((L+R)/2,H-3,model.x);
+ svg+=txt(W/2,H-3,model.x);
  lines.forEach(([_,ys],j)=>{
  const path=ys.map((y,i)=>(i?'L':'M')+X(i).toFixed(2)+' '+Y(y).toFixed(2)).join('');
  svg+='<path d="'+path+'" stroke="'+colours[j]+'" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-dasharray="'+['none','8 4','3 4'][j]+'"/>';
@@ -199,6 +326,8 @@ function graph({labels,lines}){
  });
  svg+='<path id="pointer" stroke="#778f9d" stroke-dasharray="3 3" fill="none"/></svg>';
  plot.innerHTML=svg+'<div id="tip" hidden></div>';
+ const axis=plot.querySelector('text:last-of-type');
+ if(axis&&axis.getComputedTextLength()>W-10){axis.setAttribute('textLength',W-10);axis.setAttribute('lengthAdjust','spacingAndGlyphs')}
  $('legend').innerHTML=lines.map(([s],i)=>'<span><i style="border-color:'+colours[i]+';border-bottom-style:'+['solid','dashed','dotted'][i]+'"></i>'+esc(s)+'</span>').join('');
  plot.onpointermove=e=>{
  const x=(e.clientX-plot.getBoundingClientRect().left)*W/plot.clientWidth,i=Math.round(Math.max(0,Math.min(1,(x-L)/(R-L)))*(labels.length-1));
@@ -209,25 +338,23 @@ function graph({labels,lines}){
  plot.onpointerleave=()=>{$('tip').hidden=true;$('pointer').removeAttribute('d')};
 }
 function rows(r){return [[model.x,...r.lines.map(x=>x[0])],...r.labels.map((v,i)=>[v,...r.lines.map(x=>x[1][i])])]}
-function record(){return {inputs:model.controls.map((c,i)=>({name:c[0],value:vals[i],unit:c[1]})),result:last}}
+function record(values=vals){return {inputs:model.controls.map((c,i)=>({name:c[0],value:values[i],unit:c[1]})),result:model.run(values.slice())}}
 function refresh(){
  last=model.run(vals.slice());
  model.controls.forEach((c,i)=>{$('v'+i).textContent=withUnit(vals[i],c[1]);$('c'+i).value=vals[i]});
  document.querySelectorAll('[data-preset]').forEach((el,i)=>el.setAttribute('aria-pressed',String(model.presets[i][1].every((v,k)=>v===vals[k]))));
  $('metrics').innerHTML=last.metrics.map(([s,n,t])=>'<div class="card"><strong>'+esc(s)+'</strong><b>'+esc(n)+'</b><small>'+esc(t)+'</small></div>').join('');
  for(const k of ['verdict','detail'])$(k).textContent=last[k];
- $('pinned').hidden=!pinned;$('pin').textContent=pinned?'Clear comparison':'Pin comparison';
- if(pinned)$('pinned').innerHTML='<b>Saved → current</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
+ $('pinned').hidden=!pinned;$('pin').textContent=t(pinned?'Clear comparison':'Pin comparison');
+ if(pinned)$('pinned').innerHTML='<b>'+t('Saved → current')+'</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
  $('data').innerHTML='<table>'+rows(last).map((row,i)=>'<tr>'+row.map(x=>i?'<td>'+fmt(x)+'</td>':'<th>'+esc(x)+'</th>').join('')+'</tr>').join('')+'</table>';
  graph(last);
 }
-model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
-document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
 $('reset').onclick=()=>{pinned=null;vals=model.controls.map(c=>c[5]);refresh()};
 $('pin').onclick=()=>{pinned=pinned?null:record();refresh()};
 function save(data,ext,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.download='ai-access-lab.'+ext;a.href=u;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 $('csv').onclick=()=>save(rows(last).map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'csv','text/csv');
 $('json').onclick=()=>save(JSON.stringify({model:model.title,simulation:true,version:1,formula:model.formula,assumptions:model.notes,pinned:pinned||null,current:record()},null,2),'json','application/json');
-window.addEventListener('resize',()=>graph(last));refresh();
-})();
+window.addEventListener('resize',()=>graph(last));renderLanguage(lang);
+})(model);
 </script></body></html>

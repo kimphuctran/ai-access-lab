@@ -1,5 +1,7 @@
 # Memory and functional access
 
+**English** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
+
 [Kim Phuc Tran](https://sites.google.com/view/kim-phuc-tran) · ENSAIT, Université de Lille · GEMTEX
 
 ## Did the sorter remember a decision or work it out again?
